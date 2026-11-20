@@ -41,6 +41,12 @@ option(WITH_ARDUINO_OPENCR              "Build for OPENCR on Arduino" OFF)
 option(WITH_ESPIDF                      "Build for ESP32 on espidf" OFF)
 option(WITH_MBED                        "Build for mbed" OFF)
 
+# Optional extension (adds flash/RAM): liveliness-based graph discovery. Needed for
+# QoS event/matching callbacks, rmw_{publisher,subscription}_count_matched_*() and
+# rmw_service_server_is_available(). Off by default, so the default build keeps the
+# small MCU footprint; those functions then report RMW_RET_UNSUPPORTED as before.
+option(RMW_ZENOH_PICO_GRAPH_CACHE       "Enable graph discovery cache (QoS events, matched counts, service availability)" OFF)
+
 if(WITH_ZEPHYR)
   add_definitions(-DZENOH_ZEPHYR)
 elseif(WITH_FREERTOS_PLUS_TCP)
@@ -140,8 +146,16 @@ set(SRCS
   src/rmw_wait.c
 )
 
+if(RMW_ZENOH_PICO_GRAPH_CACHE)
+  list(APPEND SRCS src/zenoh_pico/zenoh_pico_graph_cache.c)
+endif()
+
 add_library(${PROJECT_NAME}
   ${SRCS})
+
+if(RMW_ZENOH_PICO_GRAPH_CACHE)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC RMW_ZENOH_PICO_GRAPH_CACHE)
+endif()
 
 target_link_libraries(${PROJECT_NAME}
   microcdr
