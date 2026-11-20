@@ -80,7 +80,9 @@ extern "C"
     // infrastructure QoS event/matching already uses). Backs
     // rmw_service_server_is_available(). Always 0 for a Service entity --
     // nothing currently needs a service to know about its clients.
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
     int available_services;
+#endif
 
   } ZenohPicoServiceData;
 

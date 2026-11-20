@@ -44,6 +44,7 @@ extern "C"
     // graph infomation
     rmw_guard_condition_t graph_guard_condition;
 
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
     // QoS matching: session-wide liveliness discovery subscriber (declared
     // once, lazily, on the first local publisher/subscription registered --
     // see rmw_zenoh_pico_graph_cache.h) plus the list of this session's own
@@ -52,6 +53,7 @@ extern "C"
     bool graph_liveliness_sub_active;
     struct _ZenohPicoGraphLocalEntity *graph_local_entities;
     z_owned_mutex_t graph_lock;
+#endif
 
   } ZenohPicoSession;
 

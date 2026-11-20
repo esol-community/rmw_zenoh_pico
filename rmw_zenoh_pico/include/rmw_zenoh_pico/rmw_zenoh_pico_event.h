@@ -30,17 +30,20 @@ extern "C"
 #endif  // if defined(__cplusplus)
 
   // Note:
-  // QoS event/matching support -- see rmw_zenoh_pico_graph_cache.h. Only
-  // the two events a real discovered-peer QoS comparison can actually
-  // drive are enabled: MESSAGE_LOST and the INCOMPATIBLE_TYPE pair need
-  // per-sample/per-type-hash tracking this project doesn't implement, and
-  // remain genuinely unsupported.
+  // QoS event/matching support needs the optional graph cache
+  // (-DRMW_ZENOH_PICO_GRAPH_CACHE=ON, see rmw_zenoh_pico_graph_cache.h);
+  // without it no event is supported. Even with it, only the events a real
+  // discovered-peer QoS comparison can drive are enabled: MESSAGE_LOST and
+  // the INCOMPATIBLE_TYPE pair need per-sample/per-type-hash tracking this
+  // project doesn't implement, and remain genuinely unsupported.
   static rmw_event_type_t _support_event[] = {
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
     RMW_EVENT_REQUESTED_QOS_INCOMPATIBLE,
     RMW_EVENT_OFFERED_QOS_INCOMPATIBLE,
     // RMW_EVENT_MESSAGE_LOST,
     RMW_EVENT_SUBSCRIPTION_MATCHED,
     RMW_EVENT_PUBLICATION_MATCHED,
+#endif
     // RMW_EVENT_SUBSCRIPTION_INCOMPATIBLE_TYPE,
     // RMW_EVENT_PUBLISHER_INCOMPATIBLE_TYPE,
   };

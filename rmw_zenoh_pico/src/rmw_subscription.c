@@ -395,6 +395,7 @@ rmw_create_subscription(
   if(!declaration_subscription_data(sub_data))
     goto error;
 
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
   // register with the session-wide graph cache so remote liveliness
   // discovery can match against this subscription (QoS event/matching
   // support). Non-fatal if it fails -- the subscription itself is
@@ -408,6 +409,7 @@ rmw_create_subscription(
     &sub_data->adapted_qos_profile,
     &sub_data->data_event_mgr,
     sub_data);
+#endif
 
   return rmw_subscription;
 
@@ -437,7 +439,9 @@ rmw_destroy_subscription(
   ZenohPicoSubData *sub_data = (ZenohPicoSubData *)subscription->data;
 
   if(sub_data != NULL){
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
     graph_cache_unregister_local(sub_data->node->session, sub_data);
+#endif
     undeclaration_subscription_data(sub_data);
     zenoh_pico_destroy_subscription_data(sub_data);
     subscription->data = NULL;
@@ -458,6 +462,13 @@ rmw_subscription_count_matched_publishers(
 {
   RMW_ZENOH_FUNC_ENTRY(subscription);
 
+#ifndef RMW_ZENOH_PICO_GRAPH_CACHE
+  (void)subscription;
+  (void)publisher_count;
+  RMW_ZENOH_LOG_INFO(
+    "Function not available (build with RMW_ZENOH_PICO_GRAPH_CACHE=ON)");
+  return RMW_RET_UNSUPPORTED;
+#else
   RMW_CHECK_ARGUMENT_FOR_NULL(subscription, RMW_RET_INVALID_ARGUMENT);
   RMW_CHECK_ARGUMENT_FOR_NULL(subscription->data, RMW_RET_INVALID_ARGUMENT);
   RMW_CHECK_ARGUMENT_FOR_NULL(publisher_count, RMW_RET_INVALID_ARGUMENT);
@@ -468,6 +479,7 @@ rmw_subscription_count_matched_publishers(
     &sub_data->data_event_mgr, RMW_EVENT_SUBSCRIPTION_MATCHED);
 
   return RMW_RET_OK;
+#endif  // RMW_ZENOH_PICO_GRAPH_CACHE
 }
 
 rmw_ret_t

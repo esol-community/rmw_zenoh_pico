@@ -134,7 +134,9 @@ ZenohPicoServiceData * zenoh_pico_generate_service_data(
   z_slice_copy_from_buf(&data->attachment.gid, _gid, sizeof(_gid));
   data->attachment.sequence_num = 0;
 
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
   data->available_services = 0;
+#endif
 
   return data;
 

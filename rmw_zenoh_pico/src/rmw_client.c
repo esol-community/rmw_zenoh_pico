@@ -137,6 +137,7 @@ rmw_create_client(
   if(!declaration_service_data(client_data))
     goto error;
 
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
   // register with the session-wide graph cache so remote liveliness
   // discovery can match against this client (backs
   // rmw_service_server_is_available()). Non-fatal if it fails -- the
@@ -150,6 +151,7 @@ rmw_create_client(
     &client_data->qos_profile,
     &client_data->data_event_mgr,
     client_data);
+#endif
 
   return rmw_client;
 
@@ -180,7 +182,9 @@ rmw_destroy_client(
   ZenohPicoServiceData *client_data = (ZenohPicoServiceData *)client->data;
 
   if(client_data != NULL){
+#ifdef RMW_ZENOH_PICO_GRAPH_CACHE
     graph_cache_unregister_local(client_data->node->session, client_data);
+#endif
     undeclaration_service_data(client_data);
     zenoh_pico_destroy_service_data(client_data);
     client->data = NULL;
@@ -416,6 +420,13 @@ rmw_ret_t rmw_service_server_is_available(
 {
   RMW_ZENOH_FUNC_ENTRY(node);
 
+#ifndef RMW_ZENOH_PICO_GRAPH_CACHE
+  (void)node;
+  (void)client;
+  (void)is_available;
+  RMW_ZENOH_LOG_INFO("function not implemented (build with RMW_ZENOH_PICO_GRAPH_CACHE=ON)");
+  return RMW_RET_UNSUPPORTED;
+#else
   RMW_CHECK_ARGUMENT_FOR_NULL(node, RMW_RET_INVALID_ARGUMENT);
   RMW_CHECK_ARGUMENT_FOR_NULL(client, RMW_RET_INVALID_ARGUMENT);
   RMW_CHECK_ARGUMENT_FOR_NULL(is_available, RMW_RET_INVALID_ARGUMENT);
@@ -439,4 +450,5 @@ rmw_ret_t rmw_service_server_is_available(
   *is_available = client_data->available_services > 0;
 
   return RMW_RET_OK;
+#endif  // RMW_ZENOH_PICO_GRAPH_CACHE
 }
