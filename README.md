@@ -570,6 +570,33 @@ This repository is open-sourced under the Apache-2.0 license. See the [LICENSE](
 
 For a list of other open-source components included in this repository, see the file [3rd-party-licenses.txt](3rd-party-licenses.txt).
 
+## Troubleshooting
+
+### Checking topic rates and message loss from the host
+
+When messages from a microcontroller are lost on the link or in a receive queue, it shows up on the host as a lower receive rate or as longer gaps between messages.
+These tools measure that from the host side.
+
+1. `ros2 topic hz` prints the rate of a topic as received by a new subscriber on the host.
+
+ ``` bash
+    source install/setup.bash
+    export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+    ros2 topic hz /chatter
+ ```
+
+1. [ros2_tracing](https://github.com/ros2/ros2_tracing) records the publish and receive events of the host nodes with LTTng for offline analysis.
+
+1. [ros2_pulse](https://github.com/TanayK07/ros2_pulse) is a third-party `LD_PRELOAD` library that can be used in addition to the tools above.
+It counts the messages each subscription of a host node receives, from the same tracepoints `ros2_tracing` uses, and writes the rate and the longest gap between messages per window to `/tmp/topic_freq.<pid>.log`.
+It does not add another subscriber, and it works with `rmw_zenoh_cpp` on the host.
+
+ ``` bash
+    sudo apt install ros-$ROS_DISTRO-ros2-pulse
+    export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+    LD_PRELOAD=$(ros2 pkg prefix ros2_pulse)/lib/libros2_pulse.so ros2 run <package> <host node>
+ ```
+
 ## Known Issues/Limitations
 
 1. The rmw_zenoh_pico uses malloc() system functions when there is a new memory region.
