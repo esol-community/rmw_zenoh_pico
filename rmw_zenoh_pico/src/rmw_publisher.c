@@ -170,9 +170,11 @@ static bool declaration_publisher_data(ZenohPicoPubData *pub_data)
 
   z_publisher_options_t options;
   z_publisher_options_default(&options);
+  // zenoh-pico has no queue behind DROP: a put is dropped whenever another
+  // thread is sending on the session. A reliable publisher waits for the
+  // transport instead, whatever its history.
   options.congestion_control = Z_CONGESTION_CONTROL_DROP;
-  if(pub_data->adapted_qos_profile.history == RMW_QOS_POLICY_HISTORY_KEEP_ALL &&
-     pub_data->adapted_qos_profile.reliability == RMW_QOS_POLICY_RELIABILITY_RELIABLE)
+  if(pub_data->adapted_qos_profile.reliability == RMW_QOS_POLICY_RELIABILITY_RELIABLE)
   {
     options.congestion_control = Z_CONGESTION_CONTROL_BLOCK;
   }
